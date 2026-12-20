@@ -1,0 +1,291 @@
+﻿/* Main app controller */
+(function () {
+  const CFG = window.BIRTHDAY_CONFIG || {};
+
+  // Elements
+  const stageGate = document.getElementById('stage-gate');
+  const stageLoading = document.getElementById('stage-loading');
+  const stagePhoto = document.getElementById('stage-photo');
+  const stageCake = document.getElementById('stage-cake');
+  const stageCelebration = document.getElementById('stage-celebration');
+  const gateForm = document.getElementById('gate-form');
+  const dateInput = document.getElementById('birthdate-input');
+  const gateError = document.getElementById('gate-error');
+  const inputWrap = document.getElementById('input-wrap');
+  const unlockBtn = document.getElementById('unlock-btn');
+  const gateInner = document.querySelector('.gate-inner');
+
+  const photoImg = document.getElementById('memory-photo');
+  const photoCaption = document.getElementById('photo-caption');
+  const toCakeBtn = document.getElementById('to-cake-btn');
+
+  const celebrationName = document.getElementById('celebration-name');
+  const celebrationMessage = document.getElementById('celebration-message');
+
+  // Audio
+  const bgMusic = document.getElementById('bg-music');
+  const sfxUnlock = document.getElementById('sfx-unlock');
+  const sfxCut = document.getElementById('sfx-cut');
+  const sfxCelebration = document.getElementById('sfx-celebration');
+  const musicToggle = document.getElementById('music-toggle');
+  const musicLabel = document.getElementById('music-label');
+
+  let musicEnabled = false;
+  let musicStarted = false;
+  let currentStage = 'gate';
+
+  function applyConfig() {
+    if (celebrationName) celebrationName.textContent = CFG.name || 'My Love';
+    if (celebrationMessage) celebrationMessage.textContent = CFG.message || 'May your life always be filled with happiness, love and beautiful memories.';
+    if (photoCaption) photoCaption.textContent = CFG.photoCaption || 'Every picture holds a beautiful memory...';
+    if (photoImg && CFG.photo) {
+      photoImg.src = CFG.photo;
+      photoImg.alt = 'A beautiful memory of ' + (CFG.name || 'you');
+      photoImg.onerror = function () {
+        this.onerror = null;
+        this.src = 'assets/images/photo-placeholder.svg';
+      };
+    }
+    // Audio sources (only set if provided)
+    if (CFG.music) bgMusic.src = CFG.music;
+    if (CFG.cutSound) sfxCut.src = CFG.cutSound;
+    if (CFG.celebrationSound) sfxCelebration.src = CFG.celebrationSound;
+    if (CFG.unlockSound) sfxUnlock.src = CFG.unlockSound;
+
+    // Music control stays visible as requested; it simply does nothing if no file is configured.
+    if (!CFG.music) {
+      musicToggle.title = 'Add music in js/config.js to enable';
+    }
+  }
+
+  function initAmbient() {
+    if (!window.Ambient) return;
+    window.Ambient.createStars(document.getElementById('ambient-stars'), 70);
+    window.Ambient.createFloatingHearts(document.getElementById('ambient-hearts'), 18);
+  }
+
+  function showError(msg) {
+    gateError.textContent = msg;
+    gateError.classList.add('show');
+    inputWrap.classList.add('has-error');
+    inputWrap.classList.remove('shake');
+    // restart shake animation on the input
+    void inputWrap.offsetWidth;
+    inputWrap.classList.add('shake');
+  }
+
+  function clearError() {
+    gateError.textContent = '';
+    gateError.classList.remove('show');
+    inputWrap.classList.remove('has-error');
+  }
+
+  function normalizeDate(v) {
+    // expect YYYY-MM-DD from input[type=date]
+    return (v || '').trim();
+  }
+
+  function isCorrectDate(value) {
+    const expected = normalizeDate(CFG.birthDate || '');
+    const got = normalizeDate(value);
+    if (!expected || !got) return false;
+    return got === expected;
+  }
+
+  const WRONG_DATE_MSG = "Oops! That's not the special date. Try again, sweetheart! \u2764\uFE0F";
+
+  function playSfx(audioEl) {
+    if (!audioEl || !audioEl.src) return;
+    try {
+      audioEl.currentTime = 0;
+      const p = audioEl.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+
+  async function startMusicIfNeeded() {
+    if (!CFG.music || !bgMusic.src) return;
+    if (musicStarted) return;
+    try {
+      bgMusic.volume = 0.45;
+      await bgMusic.play();
+      musicStarted = true;
+      musicEnabled = true;
+      musicToggle.classList.add('playing');
+      musicToggle.setAttribute('aria-pressed', 'true');
+      musicLabel.textContent = 'Pause';
+    } catch (e) {
+      // Autoplay blocked or missing file; user can use toggle
+      musicEnabled = false;
+      musicToggle.classList.remove('playing');
+      musicToggle.setAttribute('aria-pressed', 'false');
+      musicLabel.textContent = 'Music';
+    }
+  }
+
+  function toggleMusic() {
+    if (!CFG.music || !bgMusic.src) return;
+    if (!musicStarted) {
+      startMusicIfNeeded();
+      return;
+    }
+    if (bgMusic.paused) {
+      bgMusic.play().then(function () {
+        musicEnabled = true;
+        musicToggle.classList.add('playing');
+        musicToggle.setAttribute('aria-pressed', 'true');
+        musicLabel.textContent = 'Pause';
+      }).catch(function () {});
+    } else {
+      bgMusic.pause();
+      musicEnabled = false;
+      musicToggle.classList.remove('playing');
+      musicToggle.setAttribute('aria-pressed', 'false');
+      musicLabel.textContent = 'Music';
+    }
+  }
+
+  function transitionTo(fromEl, toEl, onDone) {
+    if (!fromEl || !toEl) return;
+    fromEl.classList.add('fade-out');
+    fromEl.classList.remove('active');
+    // After fade out, show next
+    setTimeout(function () {
+      fromEl.style.display = 'none';
+      fromEl.classList.remove('fade-out');
+      fromEl.setAttribute('aria-hidden', 'true');
+
+      toEl.style.display = 'flex';
+      toEl.classList.add('active', 'fade-in');
+      toEl.setAttribute('aria-hidden', 'false');
+      // scroll to top of stage on mobile
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      setTimeout(function () {
+        toEl.classList.remove('fade-in');
+        if (typeof onDone === 'function') onDone();
+      }, 1100);
+    }, 850);
+  }
+
+  function unlockSuccess() {
+    clearError();
+    gateInner.classList.add('unlocking');
+    unlockBtn.disabled = true;
+    unlockBtn.querySelector('.btn-text').textContent = 'Unlocked';
+    playSfx(sfxUnlock);
+    // Start music on this user interaction (if configured)
+    startMusicIfNeeded();
+
+    // PHASE 1: transition to loading screen. PHASE 2 will add its 4-second sequence.
+    setTimeout(function () {
+      transitionTo(stageGate, stageLoading, function () {
+        currentStage = 'loading';
+        if (window.LoadingStage && typeof window.LoadingStage.init === 'function') {
+          window.LoadingStage.init();
+        }
+      });
+    }, 900);
+  }
+
+  function revealPhoto() {
+    const frame = document.getElementById('photo-frame');
+    const caption = document.getElementById('photo-caption');
+    const btn = document.getElementById('to-cake-btn');
+    if (frame) {
+      frame.style.animation = 'photoReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+    }
+    // petals for photo moment
+    if (window.Ambient) {
+      window.Ambient.createPetals(document.getElementById('ambient-petals'), 18);
+    }
+    if (caption) {
+      caption.style.opacity = '0';
+      caption.style.transform = 'translateY(10px)';
+      setTimeout(function () {
+        caption.style.transition = 'opacity 0.9s ease, transform 0.9s ease';
+        caption.style.opacity = '1';
+        caption.style.transform = 'translateY(0)';
+      }, 700);
+    }
+    if (btn) {
+      setTimeout(function () { btn.classList.add('show'); }, 1600);
+    }
+  }
+
+  function handleGateSubmit(e) {
+    e.preventDefault();
+    const value = dateInput.value;
+    if (!value) {
+      showError(WRONG_DATE_MSG);
+      dateInput.focus();
+      return;
+    }
+    if (isCorrectDate(value)) {
+      unlockSuccess();
+    } else {
+      showError(WRONG_DATE_MSG);
+      // gentle re-focus for convenience (no auto-submit)
+      try { dateInput.focus({ preventScroll: true }); } catch (err) {}
+    }
+  }
+
+  function wireEvents() {
+    gateForm.addEventListener('submit', handleGateSubmit);
+    dateInput.addEventListener('input', clearError);
+
+    musicToggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      toggleMusic();
+    });
+
+    // Stage 2 -> Stage 3 (cake) will be built in next stage; wire basic transition for now
+    toCakeBtn.addEventListener('click', function () {
+      if (currentStage !== 'photo') return;
+      toCakeBtn.disabled = true;
+      transitionTo(stagePhoto, stageCake, function () {
+        currentStage = 'cake';
+        document.body.classList.add('stage-cake-active');
+        if (window.CakeStage && typeof window.CakeStage.init === 'function') {
+          window.CakeStage.init();
+        }
+      });
+    });
+  }
+
+  // Public API for later stages
+  window.App = {
+    getConfig: function () { return CFG; },
+    playSfx: playSfx,
+    transitionTo: transitionTo,
+    getStages: function () {
+      return { gate: stageGate, photo: stagePhoto, cake: stageCake, celebration: stageCelebration };
+    },
+    goToCelebration: function () {
+      if (currentStage === 'celebration') return;
+      transitionTo(stageCake, stageCelebration, function () {
+        currentStage = 'celebration';
+        document.body.classList.remove('stage-cake-active');
+        if (window.CelebrationStage && typeof window.CelebrationStage.init === 'function') {
+          window.CelebrationStage.init();
+        }
+      });
+    },
+    getAudio: function () { return { bgMusic: bgMusic, sfxCut: sfxCut, sfxCelebration: sfxCelebration, sfxUnlock: sfxUnlock }; }
+  };
+
+  function init() {
+    applyConfig();
+    initAmbient();
+    wireEvents();
+    // Set min/max hints? not necessary. Keep native date picker.
+    // Focus handling: don't autofocus on mobile to avoid keyboard jump.
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+

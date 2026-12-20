@@ -1,0 +1,16 @@
+﻿/* Responsive tweaks (mobile-first adjustments) */
+@media (max-width: 700px) {
+  .gate-inner { padding: 42px 22px 34px; }
+  .gate-title .title-line { line-height: 1.05; }
+  .gate-subtitle { font-size: 1.1rem; }
+  .date-input { min-height: 54px; font-size: 16px; }
+  .btn-primary { min-height: 52px; }
+}
+@media (max-width: 420px) {
+  .gate-inner { padding: 36px 16px 28px; border-radius: 22px; }
+  .eyebrow { font-size: 9px; gap: 8px; letter-spacing: 0.2em; }
+  .frame-corner { width: 20px; height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-heart, .star, .petal, .ornament-heart, .title-heart { animation: none !important; }
+}
