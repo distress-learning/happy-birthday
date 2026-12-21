@@ -239,11 +239,16 @@
     const name = (CFG.name || 'My Love');
     const revealNameEl = byId('reveal-name');
     const revealPhotoEl = byId('reveal-photo');
+    const bouquetEl = byId('reveal-bouquet');
     if (revealNameEl) revealNameEl.textContent = name;
     if (revealPhotoEl) {
       revealPhotoEl.src = CFG.photo || 'assets/images/photo-placeholder.svg';
       revealPhotoEl.alt = 'Photo of ' + name;
       revealPhotoEl.onerror = function () { this.onerror = null; this.src = 'assets/images/photo-placeholder.svg'; };
+    }
+    if (bouquetEl) {
+      bouquetEl.src = 'assets/images/red-roses-bouquet.jpg';
+      bouquetEl.alt = 'A bouquet of red roses for you';
     }
     if (reveal) reveal.classList.add('show');
     if (window.Ambient) { const layer = byId('confetti-layer'); if (layer) window.Ambient.burstConfetti(layer, { count: 90, hearts: 18, petals: 14 }); }

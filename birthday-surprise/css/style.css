@@ -4542,3 +4542,8 @@ body.lights-on .lights-overlay { opacity:0.28; }
 }
 .real-cake .cake-crumbs { z-index: 22; }
 .cake-cut-line { left: 50% !important; transform: translateX(-50%) rotate(0deg) !important; }
+/* real red-rose bouquet reveal */
+.reveal-bouquet-frame { width: min(260px, 68vw); margin: 0 auto 14px; padding: 8px; background: linear-gradient(180deg, #fff8f0, #fbe9ef); border: 1px solid rgba(183,110,121,0.35); border-radius: 14px; box-shadow: 0 14px 30px rgba(84,35,68,0.16); }
+.reveal-bouquet-img { display:block; width:100%; height:auto; border-radius:10px; object-fit:cover; }
+.reveal-bouquet-caption { margin:10px 0 0; font-family:'Dancing Script', cursive; font-size:1.3rem; color:#b23a5a; text-align:center; }
+@media (max-width: 700px) { .cake-reveal { max-width: 100%; } .reveal-bouquet-frame { width: min(240px, 72vw); } }
