@@ -15,42 +15,60 @@
   .floating-heart, .star, .petal, .ornament-heart, .title-heart { animation: none !important; }
 }
 
-/* Mobile-friendly enhancements */
-html, body { width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
 body { padding-bottom: env(safe-area-inset-bottom, 0px); }
-img, svg { max-width: 100%; height: auto; }
-.stage { min-height: 100svh; padding: clamp(14px, 4vw, 32px) clamp(12px, 3.5vw, 24px); }
-.stage-inner { width: 100%; max-width: 100%; }
-.btn-primary, .blow-btn, .door-tap-btn, .quiz-answer, .balloon { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.btn-primary, .blow-btn, .door-tap-btn { min-height: 48px; max-width: 100%; }
+img, svg, video { max-width: 100%; height: auto; }
+button, input { font-size: 16px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.stage { width: 100%; max-width: 100%; min-height: 100svh; padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow-x: hidden; overflow-y: auto; }
+.stage.active { align-items: flex-start; }
+.stage-inner { width: 100%; max-width: 100%; margin: auto; }
+.section-title, .gate-title, .quiz-title, .bouquet-title { overflow-wrap: anywhere; }
+.btn-primary, .blow-btn, .door-tap-btn, .quiz-answer, .balloon, .surprise-nav-btn { -webkit-tap-highlight-color: transparent; touch-action: manipulation; max-width: 100%; }
+.btn-primary, .blow-btn, .door-tap-btn, .surprise-nav-btn { min-height: 48px; }
+.stage-nav { width: 100%; position: relative; z-index: 40; }
 
 @media (max-width: 700px) {
   .section-title { font-size: clamp(1.8rem, 8vw, 2.8rem); line-height: 1.15; }
-  .cake-layout { flex-direction: column; align-items: center; gap: 16px; }
-  .cake-scene { width: min(92vw, 420px) !important; height: min(88vw, 420px) !important; margin: 0 auto; }
-  .cake-reveal { max-width: 92vw; }
-  .reveal-photo-frame, .reveal-bouquet-frame { width: min(240px, 72vw) !important; }
+  .cake-inner { width: 100%; }
+  .cake-layout { flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+  .cake-scene { width: min(92vw, 420px) !important; height: auto !important; min-height: 0 !important; margin: 0 auto; }
+  .real-cake { width: min(330px, 86vw) !important; max-width: 86vw !important; }
+  .real-cake-img { max-height: min(62svh, 450px); object-fit: contain; }
+  .blow-btn { position: relative; z-index: 45; margin-top: 12px; }
+  .cake-reveal { width: 100%; max-width: 100%; }
+  .reveal-photo-frame { width: min(240px, 72vw) !important; }
   .balloon-field { width: 100% !important; height: min(52vh, 420px) !important; }
   .balloon-counter { font-size: 0.95rem; }
-  .quiz-card { padding: 18px 14px !important; }
-  .quiz-question { font-size: clamp(1.1rem, 4.8vw, 1.5rem); }
-  .quiz-answer { min-height: 48px; padding: 12px 12px; font-size: 0.98rem; }
+  .quiz-inner, .bouquet-inner { width: 100%; }
+  .quiz-card { width: 100%; padding: 18px 14px !important; border-radius: 20px; }
+  .quiz-question { font-size: clamp(1.1rem, 4.8vw, 1.5rem); overflow-wrap: anywhere; }
+  .quiz-answers { gap: 10px; }
+  .quiz-answer { min-height: 52px; padding: 12px 12px !important; font-size: clamp(0.94rem, 3.6vw, 1rem) !important; }
+  .ans-text { overflow-wrap: anywhere; }
   .door-frame { width: min(300px, 78vw) !important; height: min(380px, 100vw) !important; }
-  .letter-card { padding: 20px 16px !important; max-height: 68svh !important; }
-  .letter-body .letter-para { font-size: clamp(1.1rem, 4.2vw, 1.45rem) !important; line-height: 1.5 !important; }
+  .letter-card { width: 100%; padding: 20px 16px !important; max-height: 68svh !important; }
+  .letter-body .letter-para { font-size: clamp(1.05rem, 4vw, 1.4rem) !important; line-height: 1.5 !important; }
   .surprise-nav-btn { width: min(320px, 90vw); }
+  .bouquet-inner { max-width: 560px; }
+  .bouquet-sub { max-width: 520px; margin: 0 auto 18px; font-size: clamp(1rem, 4vw, 1.2rem); line-height: 1.5; }
+  .bouquet-frame { width: min(320px, 84vw); margin: 0 auto; padding: 10px; border-radius: 18px; background: linear-gradient(180deg, #fff8f0, #fbe9ef); border: 1px solid rgba(183,110,121,0.35); box-shadow: 0 14px 30px rgba(84,35,68,0.16); }
+  .bouquet-photo { display: block; width: 100%; max-height: min(64svh, 520px); object-fit: contain; border-radius: 12px; }
+  .bouquet-caption { margin: 12px 0 0; font-family: 'Dancing Script', cursive; font-size: clamp(1.1rem, 4.6vw, 1.4rem); color: #b23a5a; }
 }
 
 @media (max-width: 420px) {
   .gate-title .title-line { font-size: clamp(1.8rem, 9vw, 2.6rem); }
   .gate-subtitle { font-size: 1rem; }
-  .cake-scene { width: 92vw !important; height: 92vw !important; }
+  .cake-scene { width: 94vw !important; }
   .cut-guide-arrow { font-size: 10px; padding: 6px 9px; }
   .balloon-field { height: 48vh !important; }
   .quiz-progress { gap: 6px; }
   .q-heart { font-size: 1rem; }
+  .quiz-card { padding: 16px 12px !important; }
+  .quiz-answer { padding: 11px 10px !important; }
   .door-frame { width: min(270px, 82vw) !important; height: min(350px, 106vw) !important; }
   .letter-heading { font-size: clamp(2rem, 9vw, 3rem) !important; }
+  .bouquet-frame { width: min(300px, 88vw); }
 }
 
 @supports (height: 100svh) {

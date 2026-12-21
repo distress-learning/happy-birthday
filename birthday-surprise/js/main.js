@@ -10,8 +10,9 @@
   const stageLoading = byId('stage-2') || byId('stage-loading');
   const stageBalloons = byId('stage-3') || byId('stage-balloons');
   const stageCake = byId('stage-4') || byId('stage-cake');
-  const stageQuiz = byId('stage-5') || byId('stage-quiz');
-  const stageDoor = byId('stage-6') || byId('stage-door');
+  const stageBouquet = byId('stage-5') || byId('stage-bouquet');
+  const stageQuiz = byId('stage-6') || byId('stage-quiz');
+  const stageDoor = byId('stage-7') || byId('stage-door');
 
   const gateForm = byId('gate-form');
   const dateInput = byId('birthdate-input');
@@ -44,7 +45,7 @@
 
   function clearTransitionTimer() { if (transitionTimer) { clearTimeout(transitionTimer); transitionTimer = null; } }
   function clearLoadingTimers() { loadingTimers.forEach(function (t) { clearTimeout(t); }); loadingTimers = []; }
-  function stageEl(n) { return byId('stage-' + n) || [null, stageGate, stageLoading, stageBalloons, stageCake, stageQuiz, stageDoor][n]; }
+  function stageEl(n) { return byId('stage-' + n) || [null, stageGate, stageLoading, stageBalloons, stageCake, stageBouquet, stageQuiz, stageDoor][n]; }
 
   function showOnly(el) {
     stages.forEach(function (s) {
@@ -72,8 +73,9 @@
       if (stageNumber === 2) runLoadingStage();
       if (stageNumber === 3) runBalloonsStage();
       if (stageNumber === 4) runCakeStage();
-      if (stageNumber === 5) runQuizStage();
-      if (stageNumber === 6) runDoorStage();
+      if (stageNumber === 5) runBouquetStage();
+      if (stageNumber === 6) runQuizStage();
+      if (stageNumber === 7) runDoorStage();
     } catch (err) {
       logError(err, 'goToStage');
       const next = stageEl(stageNumber);
@@ -239,16 +241,11 @@
     const name = (CFG.name || 'My Love');
     const revealNameEl = byId('reveal-name');
     const revealPhotoEl = byId('reveal-photo');
-    const bouquetEl = byId('reveal-bouquet');
     if (revealNameEl) revealNameEl.textContent = name;
     if (revealPhotoEl) {
       revealPhotoEl.src = CFG.photo || 'assets/images/photo-placeholder.svg';
       revealPhotoEl.alt = 'Photo of ' + name;
       revealPhotoEl.onerror = function () { this.onerror = null; this.src = 'assets/images/photo-placeholder.svg'; };
-    }
-    if (bouquetEl) {
-      bouquetEl.src = 'assets/images/red-roses-bouquet.jpg';
-      bouquetEl.alt = 'A bouquet of red roses for you';
     }
     if (reveal) reveal.classList.add('show');
     if (window.Ambient) { const layer = byId('confetti-layer'); if (layer) window.Ambient.burstConfetti(layer, { count: 90, hearts: 18, petals: 14 }); }
@@ -257,14 +254,23 @@
     if (title && window.CelebrationStage && window.CelebrationStage.animateTitle) { window.CelebrationStage.animateTitle(title, 'HAPPY BIRTHDAY \u2764\uFE0F'); }
   }
 
-  /* ---------- STAGE 5: LOVE QUIZ ---------- */
+  function runBouquetStage() {
+    const photo = byId('bouquet-photo');
+    if (photo) {
+      photo.src = 'assets/images/red-roses-bouquet.jpg';
+      photo.alt = 'A real bouquet of red roses';
+    }
+    showNav('bouquet-next-btn', true);
+  }
+
+  /* ---------- STAGE 6: LOVE QUIZ ---------- */
   function runQuizStage() {
     if (window.QuizStage && typeof window.QuizStage.init === 'function') {
       window.QuizStage.init({
         config: CFG,
         onComplete: function () {
-          if (currentStage !== 5) return;
-          goToStage(6, 'quiz complete -> door (user click)');
+          if (currentStage !== 6) return;
+          goToStage(7, 'quiz complete -> door (user click)');
         }
       });
     } else {
@@ -273,7 +279,7 @@
     }
   }
 
-  /* ---------- STAGE 6: DOOR ---------- */
+  /* ---------- STAGE 7: DOOR ---------- */
   function runDoorStage() {
     showNav('door-next-btn', false);
     const letterWrap = byId('letter-wrap');
